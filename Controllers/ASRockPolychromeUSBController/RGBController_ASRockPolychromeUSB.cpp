@@ -352,6 +352,12 @@ void RGBController_PolychromeUSB::DeviceUpdateLEDs()
 
 void RGBController_PolychromeUSB::DeviceUpdateZoneLEDs(int zone)
 {
+    if(zones_info[0].mode == POLYCHROME_USB_MODE_DIRECT)
+    {
+        controller->WriteAllZones(zones_info, zones);
+        return;
+    }
+
     if(zones[zone].leds_count == 0)
     {
         return;
@@ -369,6 +375,12 @@ void RGBController_PolychromeUSB::DeviceUpdateZoneLEDs(int zone)
 
 void RGBController_PolychromeUSB::DeviceUpdateSingleLED(int led)
 {
+    if(zones_info[0].mode == POLYCHROME_USB_MODE_DIRECT)
+    {
+        controller->WriteAllZones(zones_info, zones);
+        return;
+    }
+
     unsigned int  channel  = leds[led].value;
     unsigned char set_mode = zones_info[channel].mode;
 
@@ -418,5 +430,10 @@ void RGBController_PolychromeUSB::DeviceUpdateMode()
 
             controller->WriteZone(zone_idx, set_mode, zones_info[zone_idx].speed, zones[zone_idx].colors[0], false);
         }
+    }
+
+    if(modes[active_mode].value == POLYCHROME_USB_MODE_DIRECT)
+    {
+        controller->WriteAllZones(zones_info, zones);
     }
 }

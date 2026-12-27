@@ -289,6 +289,8 @@ void PolychromeUSBController::WriteAllZones
     }
     combined_leds_rgb.resize((max_led_count + 8) * 3, 0);
 
+    unsigned int total_leds = static_cast<unsigned int>(combined_leds_rgb.size() / 3);
+
     unsigned char usb_buf[65];
     /*-----------------------------------------------------*\
     | Zero out buffer                                       |
@@ -301,7 +303,8 @@ void PolychromeUSBController::WriteAllZones
     usb_buf[0x01] = POLYCHROME_USB_SET_ZONE;
     usb_buf[0x03] = 0xFF;
     usb_buf[0x04] = POLYCHROME_USB_INITIAL_CHUNK;
-    usb_buf[0x07] = 0xFF;
+    usb_buf[0x07] = total_leds & 0xFF;
+    usb_buf[0x08] = (total_leds >> 8) & 0xFF;
     usb_buf[0x40] = 0x65;
 
     std::size_t initial_led_offset = 9;
